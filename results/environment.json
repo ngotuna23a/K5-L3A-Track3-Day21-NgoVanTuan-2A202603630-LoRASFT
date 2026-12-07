@@ -1,0 +1,10 @@
+{
+  "python": "3.13.16",
+  "torch": "2.14.1+cu130",
+  "gpu": "Tesla T4",
+  "limit": 20,
+  "k": 3,
+  "student": "Ngô Văn Tuân",
+  "student_id": "2A202603630",
+  "class": "L3A"
+}

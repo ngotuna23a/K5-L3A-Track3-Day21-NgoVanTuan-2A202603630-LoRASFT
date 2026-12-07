@@ -1,34 +1,46 @@
-# LAB 21 · Báo cáo (1 trang)
+# LAB 21 ? B?o c?o c? nh?n
 
-Nhóm: [điền tên thành viên] · Máy: [điền: Colab T4 / GPU / Mac / CPU] · Adapter: [điền: live do nhóm train / recorded của GV]
-Đường: [điền: LogiX / tự do: dữ liệu của nhóm, benchmark của nhóm, hay cả hai] · Model: [điền: Qwen3-0.6B hoặc model nhóm chọn]
-Repo: [điền tên repo theo SUBMISSION.md] · Thành viên và đóng góp: xem `TEAM.md`
-Link adapter / GGUF: [điền link HF hoặc Drive] · Công cụ AI đã dùng: [điền, hoặc "không"]
+Ng? V?n Tu?n ? MSSV: 2A202603630 ? L?p: L3A ? LogiX ? Qwen/Qwen3-0.6B.
+M?y: Tesla T4 (Colab) ? Adapter: live do b?i c? nh?n train.
+Repo: K5-L3A-Track3-Day21-NgoVanTuan-2A202603630-LoRASFT.
+Notebook th?c nghi?m: https://colab.research.google.com/drive/1EOADnFB3HVwXsmcqRXumM1Sf3Qla3nPY (quy?n xem notebook c?n ???c ki?m tra ri?ng).
+Link adapter/GGUF: ch?a upload l?n HF/Drive; file ?ang ? runtime Colab, ch?a c? link t?i b?n v?ng.
+C?ng c? AI ?? d?ng: OpenAI Codex (h? tr? code, ch?y c?ng c?, ki?m tra v? b?n nh?p b?o c?o).
 
-## 1 · Mask audit
-[viết 2–3 câu: phần nào được tính loss, phần nào bị loại, vì sao]
+> B?n n?p theo ti?n ??: CP1?CP3 ?? ch?y; CP4 ch?a ho?n t?t round-trip. Nh?n x?t do AI h? tr?, t?c gi? c?n t? ??c v? x?c nh?n tr??c khi tr?nh b?y.
 
-## 2 · Train
-Config: [điền r, α, target modules, lr, epochs] · rows: [số] · thời gian: [số] phút.
-[viết 1–2 câu: loss nói gì, và vì sao không dùng nó để kết luận]
+## 1 ? Mask audit
+D?ng A-0002 c? 37/1194 token supervised; prompt inference l? prefix h?p l?.
+Loss ch? t?nh tr?n quy?t ??nh assistant cu?i, lo?i system, user, l?ch s? assistant v? tool result.
+Tool result l? observation do m?i tr??ng tr? v?; t?nh loss tr?n ?? c? th? d?y model t? b?a observation.
 
-## 3 · Base vs adapted trên cùng dev task / benchmark item IDs (k = [số])
+## 2 ? D? li?u v? train
+Config: r=16, alpha=32, target=all-linear, lr=0.0002, epochs=1.0, seed=21.
+L?c verdict PASS v? kh? tr?ng, m?i quy?t ??nh m?t d?ng, split theo task_id; assert kh?ng c? dev trong train ?? qua.
+S? d?ng train: 1040; th?i gian train: 11.57 ph?t; tham s? trainable: 10,092,544.
+Smoke test ho?n t?t tr??c train th?t. Test tr?n Colab: 43 PASS (results/logs/tests.log).
+Loss gi?m ch?a ch?ng minh gi?i ???c task; ??nh gi? d?a tr?n c?ng dev IDs.
+B?ng ch?ng: results/train_meta.json v? results/logs/train.log.
 
-| | prompt | pass^k | tokens / solved |
+## 3 ? Base vs adapted, c?ng 20 dev task IDs m?i contract, k=3
+| Model | Prompt | pass^k | tokens / solved |
 |---|---|---|---|
-| base (prompt tốt nhất) | [điền mode] | [số] | [số] |
-| adapted | zero | [số] | [số] |
-| regression: contract còn lại | base → adapted | [số] → [số] | |
+| Base t?t nh?t | few | 0.35 | 10898 |
+| Adapted | zero | 0.95 | 3025 |
+| Regression SQL | few, base ? adapted | 0.15 ? 0.25 | ? |
 
-Kết luận: [viết: train có thắng prompt mạnh nhất không, trên contract nào, đổi lại cái gì]
+Tr?n dev slice ?? ?o, adapted ??t pass^k cao h?n base v?i prompt t?t nh?t v? gi?m tokens/solved; regression SQL t?ng.
+pass^k y?u c?u c? k l??t ??u PASS; tokens/solved t?nh c? token c?a l??t h?ng. ??y kh?ng ph?i pass@k.
+M?i s? li?u l?y t? results/compare.json; t?ng trial ???c gi? trong results/base-*.json v? results/adapted-*.json.
 
-## 4 · Export
-| file | MB | pass^k |
-|---|---|---|
-| trước export (HF) | — | [số] |
-| [điền file] | [số] | [số] |
+## 4 ? Export: ch?a ho?n t?t round-trip
+?? merge adapter, xu?t n21-f16.gguf v? quantize n21-Q4_K_M.gguf; log x?c nh?n GGUF c? chat template.
+??nh gi? GGUF f16 c?n 0/60 episodes ho?n t?t sau v?ng ??u 391 gi?y; ?? ng?t execution ?? l?u CP1?CP3 tr??c h?n.
+Ch?a c? results/export.json v? ch?a c? ?i?m round-trip cu?i; kh?ng k?t lu?n quantization c? l?m m?t ?i?m hay kh?ng.
+B?ng ch?ng: results/logs/export.log v? results/logs/llama-server.log.
 
-[viết 1–2 câu: export có làm mất gì không? template có nằm trong GGUF không?]
-
-## 5 · Điều chúng tôi chưa chắc
-[viết: giới hạn của phép đo: số task, k, một seed, máy khác nhau …]
+## 5 ? Gi?i h?n v? ph?n ch?a ho?n th?nh
+Ch? ?o 20 task m?i contract, k=3, m?t seed; d? li?u synthetic v? checker c? gi?i h?n.
+C? c?nh b?o CUDA allocator OOM trong log; train v? compare v?n ho?n t?t, ch?a nghi?n c?u t?c ??ng c?a c?c c?nh b?o n?y.
+Ch?a ho?n th?nh round-trip GGUF, ch?a upload adapter/GGUF, ch?a c? link l?u tr? model b?n v?ng.
+B?i ???c n?p theo ti?n ?? th?c t?; kh?ng d?ng k?t qu? gi? ?? l?p ph?n thi?u.

@@ -1,0 +1,76 @@
+
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/311 [00:00<02:26,  2.11it/s]
+Loading weights:  15%|█▌        | 48/311 [00:00<00:02, 108.55it/s]
+Loading weights:  29%|██▊       | 89/311 [00:00<00:01, 181.40it/s]
+Loading weights:  41%|████      | 127/311 [00:00<00:00, 227.14it/s]
+Loading weights:  54%|█████▍    | 169/311 [00:00<00:00, 277.71it/s]
+Loading weights:  68%|██████▊   | 213/311 [00:01<00:00, 315.04it/s]
+Loading weights:  83%|████████▎ | 257/311 [00:01<00:00, 342.13it/s]
+Loading weights:  96%|█████████▌| 298/311 [00:01<00:00, 358.60it/s]
+Loading weights: 100%|██████████| 311/311 [00:01<00:00, 249.44it/s]
+
+[1m== base · tool · zero ==[0m
+  [tool/zero] round 1: 9/60 episodes done · 37s
+  [tool/zero] round 2: 60/60 episodes done · 74s
+
+[1m== base · tool · few ==[0m
+[W1207 16:29:41.652489859 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 369098752 bytes (free: 362610688, total: 15637086208).
+  [tool/few] round 1: 2/60 episodes done · 78s
+[W1207 16:30:59.973803262 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 394264576 bytes (free: 217907200, total: 15637086208).
+[W1207 16:31:18.289500392 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 134217728 bytes (free: 75300864, total: 15637086208).
+[W1207 16:31:18.364621787 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 134217728 bytes (free: 117243904, total: 15637086208).
+  [tool/few] round 2: 57/60 episodes done · 153s
+  [tool/few] round 3: 58/60 episodes done · 158s
+  [tool/few] round 4: 60/60 episodes done · 161s
+
+[1m== base · sql · few ==[0m
+  [sql/few] round 1: 60/60 episodes done · 20s
+
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/311 [00:00<03:02,  1.70it/s]
+Loading weights:  24%|██▍       | 76/311 [00:00<00:01, 146.16it/s]
+Loading weights:  44%|████▎     | 136/311 [00:00<00:00, 243.21it/s]
+Loading weights:  62%|██████▏   | 192/311 [00:00<00:00, 301.42it/s]
+Loading weights:  77%|███████▋  | 240/311 [00:01<00:00, 301.48it/s]
+Loading weights:  91%|█████████ | 282/311 [00:01<00:00, 278.66it/s]
+Loading weights: 100%|██████████| 311/311 [00:01<00:00, 229.20it/s]
+/usr/local/lib/python3.13/dist-packages/peft/import_utils.py:195: UserWarning: Found an incompatible version of torchao. Found version 0.10.0, but only versions above 0.16.0 are supported. torchao support in PEFT is disabled; if you want to use a torchao-quantized model with PEFT, please upgrade torchao.
+  warnings.warn(
+
+[1m== adapted · tool · zero ==[0m
+  [tool/zero] round 1: 0/60 episodes done · 42s
+  [tool/zero] round 2: 38/60 episodes done · 85s
+  [tool/zero] round 3: 44/60 episodes done · 104s
+  [tool/zero] round 4: 53/60 episodes done · 120s
+  [tool/zero] round 5: 60/60 episodes done · 127s
+
+[1m== adapted · sql · few ==[0m
+  [sql/few] round 1: 60/60 episodes done · 31s
+
+| run | contract | mode | pass^1 | pass^k | format | prompt tok/call | tok/solved | label |
+|---|---|---|---|---|---|---|---|---|
+| base-tool-zero | tool | zero | 0.20 | 0.15 | 1.00 | 947 | 9032 | live |
+| base-tool-few | tool | few | 0.37 | 0.35 | 1.00 | 1921 | 10898 | live |
+| base-sql-few | sql | few | 0.30 | 0.15 | 0.62 | 471 | 1679 | live |
+| adapted-tool-zero | tool | zero | 0.97 | 0.95 | 1.00 | 1030 | 3025 | live |
+| adapted-sql-few | sql | few | 0.33 | 0.25 | 0.92 | 471 | 1531 | live |
+{
+ "trained_contract": "tool",
+ "best_base_prompt": "few",
+ "k": 3,
+ "pass_k": {
+  "base_best": 0.35,
+  "adapted": 0.95
+ },
+ "tokens_per_solved": {
+  "base_best": 10898,
+  "adapted": 3025
+ },
+ "regression": {
+  "contract": "sql",
+  "base": 0.15,
+  "adapted": 0.25,
+  "delta": 0.1
+ }
+}
